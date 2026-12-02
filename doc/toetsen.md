@@ -1,4 +1,4 @@
-g# NetHack: geleerde toetsen
+# NetHack: geleerde toetsen
 
 ## Lopen
 
