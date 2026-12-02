@@ -1,22 +1,24 @@
 #!/bin/sh
+
 # Start NetHack met de makkelijke instellingen, in verkenmodus.
 # Omzeilt het startscript van het pakket: dat zet HACKDIR verkeerd,
 # waardoor NetHack zijn bestanden niet kan openen.
 export NETHACKOPTIONS="$(dirname "$(dirname "$(readlink -f "$0")")")/nethackrc"
 unset HACKDIR
-# NetHack (tty) heeft minstens 24 regels en 80 kolommen nodig,
+
+# NetHack (tty) heeft minstens 24 rows en 80 cols nodig,
 # anders valt de onderste kaartrij weg. Is het venster te klein, dan
 # wacht het script tot je het groter maakt (elke seconde opnieuw kijken).
 while :; do
-    grootte=$(stty size 2>/dev/null)
-    if [ -z "$grootte" ]; then
-        echo "Schermgrootte onbekend: geen terminal?" >&2
+    ttysize=$(stty size 2>/dev/null)
+    if [ -z "$ttysize" ]; then
+        echo "tty size onbekend: geen terminal?" >&2
         exit 1
     fi
-    rijen=${grootte% *} kolommen=${grootte#* }
-    [ "$rijen" -ge 24 ] && [ "$kolommen" -ge 80 ] && break
-    printf '\rScherm te klein: %s regels, %s kolommen; minstens 24 en 80 nodig. Ctrl+C stopt.  ' \
-        "$rijen" "$kolommen" >&2
-    sleep 1
+    rows=${ttysize% *} cols=${ttysize#* }
+    [ "$rows" -ge 24 ] && [ "$cols" -ge 80 ] && break
+    printf 'Scherm te klein: %sx%s (nodig: 24x80)\n' "$rows" "$cols" >&2
+    sleep 1.0
 done
+
 cd /var/games/nethack && exec /usr/lib/nethack/nethack -X "$@"
