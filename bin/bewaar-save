@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Kopieert de opgeslagen NetHack-stand naar save_copies/<naam>.gz
+set -euo pipefail
+
+[ $# -eq 1 ] || { echo "gebruik: $0 <naam>" >&2; exit 1; }
+
+cd "$(dirname "$(readlink -f "$0")")/.."
+src=$(ls -t /var/games/nethack/save/"$(id -u)"*.gz 2>/dev/null | head -n1 || true)
+[ -n "$src" ] || { echo "geen save gevonden" >&2; exit 1; }
+
+mkdir -p save_copies
+cp -- "$src" "save_copies/$1.gz"
+
+echo "bewaard: save_copies/$1.gz"

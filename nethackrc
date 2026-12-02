@@ -1,0 +1,25 @@
+# Makkelijke beginnersinstellingen voor NetHack
+# Wordt geladen door bin/speel (via NETHACKOPTIONS).
+
+# Kleuren en duidelijkheid
+OPTIONS=color
+OPTIONS=lit_corridor
+OPTIONS=hilite_pet
+OPTIONS=hilite_pile
+OPTIONS=showexp
+OPTIONS=time
+OPTIONS=mention_walls
+OPTIONS=verbose
+
+# Alleen goud automatisch oprapen
+OPTIONS=autopickup
+OPTIONS=pickup_types:$
+
+# Huisdier niet per ongeluk aanvallen, extra bevestigingen
+OPTIONS=safe_pet
+OPTIONS=confirm
+OPTIONS=paranoid_confirmation:pray
+
+# Geen gedoe bij afsluiten
+OPTIONS=!autoquiver
+OPTIONS=!legacy

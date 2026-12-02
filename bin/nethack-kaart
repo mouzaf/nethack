@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Haal de NetHack-kaart uit een schermdump (tmux capture-pane, eventueel met -e).
+
+Neemt aan dat NetHack (tty) linksboven in de dump begint en de vaste indeling
+gebruikt: regel 0 bericht, regels 1-21 kaart, daarna status. Kleurcodes in de
+dump tellen niet mee als kolom; ze blijven in de uitvoer staan (tenzij --plat).
+
+Gebruik: nethack-kaart [bestand] [--alles] [--pos] [--plat] [--uitsnede[=R,K]]
+  bestand     standaard ~/.local/state/nethack/scherm.txt
+  --alles     ook berichtregel en statusregels tonen
+  --pos       ook kolom en rij van @ printen (NetHack-coördinaten: rij 1-21)
+  --plat      kleurcodes weglaten
+  --uitsnede  alleen R rijen boven/onder en K kolommen links/rechts van @
+              (standaard 3,15); impliceert --alles en --pos
+"""
+import re
+import sys
+from pathlib import Path
+
+KAARTRIJEN = 21
+KOLOMMEN = 80
+RESET = "\x1b[0m"
+ESC = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b[^\[]")
+
+
+class Regel:
+    """Schermregel als zichtbare tekens, elk met de escape-codes ervoor."""
+
+    def __init__(self, ruw):
+        self.cellen = []  # (codes, teken)
+        codes = ""
+        pos = 0
+        for m in ESC.finditer(ruw):
+            for t in ruw[pos:m.start()]:
+                self.cellen.append((codes, t))
+                codes = ""
+            codes += m.group()
+            pos = m.end()
+        for t in ruw[pos:]:
+            self.cellen.append((codes, t))
+            codes = ""
+        self.cellen = self.cellen[:KOLOMMEN]
+        self.plat = "".join(t for _, t in self.cellen).rstrip()
+        self.cellen = self.cellen[:len(self.plat)]
+
+    def tekst(self, van=0, tot=KOLOMMEN, kleur=True):
+        if not kleur:
+            return self.plat[van:tot]
+        # codes van overgeslagen cellen meenemen, anders klopt de kleurstand niet
+        voor = "".join(c for c, _ in self.cellen[:van])
+        stuk = "".join(c + t for c, t in self.cellen[van:tot])
+        uit = voor + stuk
+        return uit + RESET if "\x1b" in uit else uit
+
+
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+opts = {a.split("=")[0]: a.partition("=")[2] for a in sys.argv[1:] if a.startswith("--")}
+pad = Path(args[0]) if args else Path.home() / ".local/state/nethack/scherm.txt"
+kleur = "--plat" not in opts
+uitsnede = "--uitsnede" in opts
+if uitsnede:
+    r, _, k = (opts["--uitsnede"] or "3,15").partition(",")
+    rijen, kols = int(r), int(k or 15)
+
+regels = [Regel(r) for r in pad.read_text(encoding="utf-8").splitlines()]
+regels += [Regel("")] * (1 + KAARTRIJEN + 2 - len(regels))
+
+bericht = regels[0]
+kaart = regels[1:1 + KAARTRIJEN]
+status = [r for r in regels[1 + KAARTRIJEN:1 + KAARTRIJEN + 3] if r.plat]
+if not any("Dlvl:" in r.plat for r in status):
+    print("waarschuwing: geen statusregel met Dlvl: gevonden; is dit wel NetHack?", file=sys.stderr)
+
+ik = [(r.plat.index("@"), y) for y, r in enumerate(kaart, start=1) if "@" in r.plat]
+
+van, tot, y0, y1 = 0, KOLOMMEN, 1, KAARTRIJEN
+if uitsnede:
+    if ik:
+        x, y = ik[0]
+        van, tot = max(0, x - kols), x + kols + 1
+        y0, y1 = max(1, y - rijen), min(KAARTRIJEN, y + rijen)
+    else:
+        print("waarschuwing: geen @ gevonden; hele kaart getoond", file=sys.stderr)
+
+if "--alles" in opts or uitsnede:
+    print(bericht.tekst(kleur=kleur))
+stukken = [r.tekst(van, tot, kleur) for r in kaart[y0 - 1:y1]]
+print("\n".join(stukken).rstrip("\n"))
+if "--alles" in opts or uitsnede:
+    print("\n".join(r.tekst(kleur=kleur) for r in status))
+if "--pos" in opts or uitsnede:
+    for x, y in ik:
+        print(f"@ op kolom {x}, rij {y}")
+    if uitsnede and ik and van:
+        print(f"uitsnede begint bij kolom {van}")

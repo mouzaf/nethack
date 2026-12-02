@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Leg het NetHack-scherm vast uit een tmux-pane en maak een uitsnede rond @.
+#
+# Gebruik: nethack-uitsnede [pane] [R,K]
+#   pane  tmux-pane met NetHack (bijv. %4); standaard de eerste pane waarin
+#         nethack draait
+#   R,K   rijen boven/onder en kolommen links/rechts van @ (standaard 3,15)
+#
+# Schrijft in ~/.local/state/nethack: scherm-kleur.txt (hele pane, met kleur),
+# scherm.txt (zonder kleur) en uitsnede.txt (met kleur, om mee te kijken met
+# `watch -c -t -n 0.2 cat uitsnede.txt`). Print de uitsnede zonder kleur.
+set -euo pipefail
+
+bin=$(dirname "$(readlink -f "$0")")
+map=~/.local/state/nethack
+mkdir -p "$map"
+
+pane=${1:-}
+if [[ -z $pane ]]; then
+    pane=$(tmux list-panes -a -F '#{pane_id} #{pane_current_command}' |
+        awk '$2 == "nethack" { print $1; exit }')
+    [[ -n $pane ]] || { echo "geen tmux-pane met nethack gevonden" >&2; exit 1; }
+fi
+maat=${2:-3,15}
+
+tmux capture-pane -p -e -t "$pane" > "$map/scherm-kleur.txt"
+tmux capture-pane -p -t "$pane" > "$map/scherm.txt"
+"$bin/nethack-kaart" "$map/scherm-kleur.txt" --uitsnede="$maat" > "$map/uitsnede.txt" 2>/dev/null
+"$bin/nethack-kaart" "$map/scherm.txt" --uitsnede="$maat" --plat
