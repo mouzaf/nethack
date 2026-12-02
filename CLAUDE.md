@@ -8,6 +8,7 @@ Geen codeproject: hier leert de gebruiker NetHack spelen, met Claude als begelei
 
 ## Bestanden
 
+- `bin/start`: opent de hele speelopstelling in één keer: gemaximaliseerd foot-venster met tmux-sessie `nethack`, indeling uit `tmux/nethack.conf`. Bestaat de sessie al, dan alleen aanhaken.
 - `bin/speel`: start NetHack 5.0.0 in verkenmodus (`-X`, je gaat niet echt dood) met `nethackrc`. Altijd hiermee starten, niet met `/usr/bin/nethack`. Controleert eerst de terminalgrootte (minstens 24 regels en 80 kolommen, anders valt de onderste kaartrij weg) en wacht in een lus, elke seconde opnieuw kijken, tot het venster groot genoeg is. Claude hoeft de grootte dus niet zelf te controleren.
 - `nethackrc`: beginnersinstellingen (kleuren, alleen goud automatisch oprapen, `safe_pet`, bevestiging bij bidden). Geladen via `NETHACKOPTIONS`, dus niet `~/.nethackrc`.
 - `bin/bewaar-save <naam>`: kopieert de opgeslagen stand naar `save_copies/<naam>.gz`; terugzetten staat in `save_copies/README`.
@@ -25,7 +26,7 @@ Geen codeproject: hier leert de gebruiker NetHack spelen, met Claude als begelei
 
 ## Samen spelen via tmux (sinds 2026-12-02)
 
-- Eén tmux-window met drie panes: Claude, NetHack (`bin/speel`, 85x24) en een meekijk-pane met `watch -c -t -n 0.2 cat uitsnede.txt` in `~/.local/state/nethack`.
+- Eén tmux-window met drie panes, op te zetten met `bin/start`: rechts over de volle hoogte NetHack (`bin/speel`, 82 breed), linksboven een meekijk-pane van 12 regels met `watch -c -t -n 0.2 cat uitsnede.txt` in `~/.local/state/nethack`, en linksonder een shell voor Claude (zelf starten). Een `window-resized`-hook houdt de breedte van NetHack vast; de hoogte van de watch blijft vrij.
 - Toetsen sturen: `tmux send-keys -t <pane> '<toetsen>'` (werkt, getest 2026-12-02). Geen focus of hypruse nodig.
 - Scherm lezen: `bin/nethack-uitsnede` (vindt de pane zelf). Alleen een kleine uitsnede rond `@` bekijken; de hele kaart met `bin/nethack-kaart --alles --pos` alleen bij overzichtsvragen. Menu's, inventaris en `--More--` uit het ruwe `scherm.txt` lezen, maar wel na `bin/nethack-uitsnede` (die werkt de meekijk-pane bij); nooit alleen `tmux capture-pane`.
 - De berichtregel (rij 0) kan oude tekst bevatten, bijvoorbeeld "Do you want to keep the save file? [yn]" van het laden. Niet blind beantwoorden: een losse `y` is een stap schuin omhoog. Bij twijfel eerst een onschuldige toets (`:`) en opnieuw lezen.

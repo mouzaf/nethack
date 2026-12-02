@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Open de speelopstelling: gemaximaliseerd foot-venster met tmux-sessie
+# "nethack" in de projectmap, indeling uit tmux/nethack.conf.
+# Bestaat de sessie al, dan alleen aanhaken (NetHack blijft lopen).
+set -euo pipefail
+
+repo=$(dirname "$(dirname "$(readlink -f "$0")")")
+session=nethack
+# Vaste lettergrootte (gemeten 2026-12-02: size 12 geeft 36 regels, net als
+# het ingezoomde venster); foot wil bij -o font ook de familie.
+font="JetBrainsMono Nerd Font:size=12"
+mkdir -p ~/.local/state/nethack
+unset TMUX  # ook vanuit een tmux-pane te starten; het nieuwe venster is los
+
+if tmux has-session -t "=$session" 2>/dev/null; then
+    setsid -f foot --maximized -o "font=$font" tmux attach-session -t "=$session"
+else
+    setsid -f foot --fullscreen -o "font=$font" tmux new-session -s "$session" -c "$repo" \
+        \; source-file "$repo/tmux/nethack.conf"
+fi
