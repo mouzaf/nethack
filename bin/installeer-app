@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Maakt een app-snelkoppeling "NetHack" voor de launcher (Super+Alt+Space).
+# Werkwijze overgenomen van omarchy-tui-install (icoon in hicolor 256x256,
+# .desktop in ~/.local/share/applications), maar start bin/start in plaats
+# van een gewone terminal, zodat de hele tmux-opstelling meekomt.
+set -euo pipefail
+
+repo=$(dirname "$(dirname "$(readlink -f "$0")")")
+icon_dir="$HOME/.local/share/icons/hicolor/256x256/apps"
+desktop_file="$HOME/.local/share/applications/NetHack.desktop"
+
+mkdir -p "$icon_dir" "$(dirname "$desktop_file")"
+rsvg-convert -w 256 -h 256 "$repo/assets/nethack.svg" -o "$icon_dir/nethack.png"
+gtk-update-icon-cache "$HOME/.local/share/icons/hicolor" &>/dev/null || true
+
+cat >"$desktop_file" <<DESKTOP
+[Desktop Entry]
+Version=1.0
+Name=NetHack
+Comment=NetHack samen met Claude (tmux-opstelling)
+Exec=$repo/bin/start
+Terminal=false
+Type=Application
+Icon=nethack
+Categories=Game;
+StartupNotify=true
+DESKTOP
+
+chmod +x "$desktop_file"
+echo "Klaar: NetHack staat in de launcher."

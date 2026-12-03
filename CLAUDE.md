@@ -9,12 +9,12 @@ Geen codeproject: hier leert de gebruiker NetHack spelen, met Claude als begelei
 ## Bestanden
 
 - `bin/start`: opent de hele speelopstelling in één keer: gemaximaliseerd foot-venster met tmux-sessie `nethack`, indeling uit `tmux/nethack.conf`. Bestaat de sessie al, dan alleen aanhaken.
+- `bin/installeer-app`: zet app-snelkoppeling "NetHack" (start `bin/start`) en icoon `assets/nethack.svg` in de launcher; werkwijze van `omarchy-tui-install`, maar zonder gewone terminal. Sneltoets Super+Shift+Ctrl+N staat in `~/.config/hypr/bindings.lua`.
 - `bin/speel`: start NetHack 5.0.0 in verkenmodus (`-X`, je gaat niet echt dood) met `nethackrc`. Altijd hiermee starten, niet met `/usr/bin/nethack`. Controleert eerst de terminalgrootte (minstens 24 regels en 80 kolommen, anders valt de onderste kaartrij weg) en wacht in een lus, elke seconde opnieuw kijken, tot het venster groot genoeg is. Claude hoeft de grootte dus niet zelf te controleren.
 - `nethackrc`: beginnersinstellingen (kleuren, alleen goud automatisch oprapen, `safe_pet`, bevestiging bij bidden). Geladen via `NETHACKOPTIONS`, dus niet `~/.nethackrc`.
 - `bin/bewaar-save <naam>`: kopieert de opgeslagen stand naar `save_copies/<naam>.gz`; terugzetten staat in `save_copies/README`.
 - `bin/nethack-kaart`: haalt bericht, kaart (rij 1-21) en status uit een schermdump, ook met kleurcodes (die tellen niet mee als kolom). Opties `--alles`, `--pos`, `--plat`, `--uitsnede=R,K`.
 - `bin/nethack-uitsnede [pane] [R,K]`: legt de NetHack-pane vast met `tmux capture-pane` en print een platte uitsnede rond `@`; schrijft `scherm.txt`, `scherm-kleur.txt` en `uitsnede.txt` (met kleur) in `~/.local/state/nethack`.
-- `bin/foot-scherm-opslaan`: oude foot-route (pipe-visible), alleen nog voor de hypruse-opstelling.
 - `doc/toetsen.md`: toetsenoverzicht voor de gebruiker.
 
 ## Valkuilen in het Arch-pakket nethack 5.0.0-1

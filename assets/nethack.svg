@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="40" fill="#1b1b22"/>
+  <g font-family="DejaVu Sans Mono, monospace" font-weight="bold" text-anchor="middle">
+    <text x="76" y="80" font-size="64" fill="#6a6a80">--</text>
+    <text x="76" y="226" font-size="64" fill="#6a6a80">--</text>
+    <text x="188" y="96" font-size="84" fill="#e04848">d</text>
+    <text x="188" y="220" font-size="84" fill="#e0b040">&gt;</text>
+    <text x="114" y="154" font-size="80" fill="#f0f0f0">@</text>
+  </g>
+</svg>
