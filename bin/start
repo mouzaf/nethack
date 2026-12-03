@@ -13,7 +13,7 @@ mkdir -p ~/.local/state/nethack
 unset TMUX  # ook vanuit een tmux-pane te starten; het nieuwe venster is los
 
 if tmux has-session -t "=$session" 2>/dev/null; then
-    setsid -f foot --maximized -o "font=$font" tmux attach-session -t "=$session"
+    setsid -f foot --fullscreen -o "font=$font" tmux attach-session -t "=$session"
 else
     setsid -f foot --fullscreen -o "font=$font" tmux new-session -s "$session" -c "$repo" \
         \; source-file "$repo/tmux/nethack.conf"
