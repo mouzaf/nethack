@@ -1,4 +1,3 @@
 # Eigen spelstanden en lokale Claude-instellingen
 save_copies/*.gz
-save_copies/restore.sh
 .claude/settings.local.json
