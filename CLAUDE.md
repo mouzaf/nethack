@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Geen codeproject: hier leert de gebruiker NetHack spelen, met Claude als begeleider. De gebruiker heeft weinig game-ervaring en wil het makkelijk. Claude speelt mee via tmux (zie hieronder) en geeft korte, concrete aanwijzingen. De gebruiker praat via spraak; antwoorden worden voorgelezen.
 
+**Taal:** elk bericht aan de gebruiker in het Nederlands, ook korte tussenberichten tussen tool-aanroepen en na lange reeksen spelacties. Engelse NetHack-berichten vertalen, niet overnemen. Het gleed eerder ongemerkt naar het Engels door de Engelse spel- en tool-uitvoer; een `UserPromptSubmit`-hook in `.claude/settings.local.json` herinnert er elke beurt aan.
+
 ## Bestanden
 
 - `bin/start`: opent de hele speelopstelling in één keer: gemaximaliseerd foot-venster met tmux-sessie `nethack`, indeling uit `tmux/nethack.conf`. Bestaat de sessie al, dan alleen aanhaken.
