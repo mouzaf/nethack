@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Zet save_copies/<naam>.gz terug als actieve NetHack-save (met sudo).
+# Optioneel tweede argument: spelernaam (standaard je gebruikersnaam).
+set -euo pipefail
+
+[ $# -ge 1 ] && [ $# -le 2 ] || { echo "gebruik: $0 <naam> [spelernaam]" >&2; exit 1; }
+
+cd "$(dirname "$(readlink -f "$0")")/.."
+src="save_copies/${1%.gz}.gz"
+[ -f "$src" ] || { echo "niet gevonden: $src" >&2; ls save_copies/*.gz >&2; exit 1; }
+
+if pgrep -x nethack >/dev/null; then
+  echo "NetHack draait nog; eerst opslaan en afsluiten (S, y)." >&2
+  exit 1
+fi
+
+speler="${2:-$(id -un)}"
+doel="/var/games/nethack/save/$(id -u)$speler.gz"
+
+sudo install -o "$(id -un)" -g games -m 660 "$src" "$doel"
+echo "teruggezet: $src -> $doel"
