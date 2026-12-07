@@ -5,7 +5,11 @@ Dat kopieert /var/games/nethack/save/<uid><spelernaam>.gz naar save_copies/<naam
 Handmatig kan ook:
 cp /var/games/nethack/save/<uid><spelernaam>.gz save_copies/<naam>.gz
 
-Om een bewaarde stand terug te zetten (spel eerst afsluiten); de savemap is
-van root:games, dus met sudo:
+Om een bewaarde stand terug te zetten (spel eerst afsluiten met S, y), vanuit
+de nethack-map, in een eigen terminal (vraagt om je sudo-wachtwoord):
+bin/zet-save-terug <naam> [spelernaam]
+Spelernaam is standaard je gebruikersnaam. Het script weigert als NetHack nog
+draait. Start daarna bin/speel met dezelfde spelernaam.
+
+Handmatig kan ook; de savemap is van root:games, dus met sudo:
 sudo install -o "$USER" -g games -m 660 save_copies/<naam>.gz /var/games/nethack/save/<uid><spelernaam>.gz
-Start daarna bin/speel met dezelfde spelernaam.
