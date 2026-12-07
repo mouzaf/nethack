@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Sla de lopende NetHack-stand tussentijds op en speel meteen verder.
+#
+# Gebruik: tussenstand [pane]
+#   pane  tmux-pane met NetHack (bijv. %1); standaard de eerste pane waarin
+#         nethack draait
+#
+# Stappen: naam bepalen uit tak (Ctrl+O-overzicht), Dlvl en beurt, opslaan
+# met S en y, kopie maken met bin/bewaar-save (bestaande kopie wordt
+# overschreven), bin/speel opnieuw typen in dezelfde pane, --More--
+# wegklikken en de vraag "keep the save file?" met n beantwoorden.
+# Naam: <tak>_lvl<Dlvl>_t<beurt>, bijv. gm_lvl5_t5800 (gm = Gnomish Mines,
+# dd = Dungeons of Doom). Bewust geen Return: dat is in NetHack een stap.
+set -euo pipefail
+
+bin=$(dirname "$(readlink -f "$0")")
+
+pane=${1:-}
+if [[ -z $pane ]]; then
+    pane=$(tmux list-panes -a -F '#{pane_id} #{pane_current_command}' |
+        awk '$2 == "nethack" { print $1; exit }')
+    [[ -n $pane ]] || { echo "geen tmux-pane met nethack gevonden" >&2; exit 1; }
+fi
+
+scherm() { tmux capture-pane -p -t "$pane"; }
+toets()  { tmux send-keys -t "$pane" "$@"; sleep 0.4; }
+fout()   { echo "tussenstand: $*" >&2; exit 1; }
+
+# Wacht (max. $1 seconden) tot het scherm aan regex $2 voldoet.
+wacht_op() {
+    local i
+    for ((i = 0; i < $1 * 5; i++)); do
+        scherm | grep -qE "$2" && return 0
+        sleep 0.2
+    done
+    return 1
+}
+
+# 1. Lopende prompts of menu's sluiten, dan Dlvl en beurt lezen.
+toets Escape
+toets Escape
+status=$(scherm | grep -E 'Dlvl:' | tail -n1)
+dlvl=$(grep -oE 'Dlvl:[0-9]+' <<<"$status" | cut -d: -f2)
+beurt=$(grep -oE 'T:[0-9]+' <<<"$status" | cut -d: -f2)
+[[ -n $dlvl ]] || fout "geen Dlvl in de statusregel gevonden"
+[[ -n $beurt ]] || fout "geen beurtteller (T:) in de statusregel gevonden"
+
+# 2. Tak uit het overzicht (Ctrl+O): de laatste kop vóór "You are here".
+toets C-o
+tak=
+for _ in 1 2 3 4 5; do
+    s=$(scherm)
+    if grep -q 'You are here' <<<"$s"; then
+        # Het overzicht staat over de kaart heen: alleen de kop zelf pakken.
+        kop=$(sed -n '1,/You are here/p' <<<"$s" |
+            grep -oE '(The )?[A-Z][A-Za-z'"'"' -]*: levels? [0-9]' | tail -n1 | sed -E 's/:.*//')
+        # "The Gnomish Mines" -> gm; een enkel woord als "Sokoban" -> sok
+        woorden=$(sed -E 's/^The //; s/ of / /g' <<<"$kop")
+        if [[ $woorden == *" "* ]]; then
+            tak=$(awk '{ for (i = 1; i <= NF; i++) printf "%s", tolower(substr($i, 1, 1)) }' <<<"$woorden")
+        else
+            tak=$(tr '[:upper:]' '[:lower:]' <<<"${woorden:0:3}")
+        fi
+        break
+    fi
+    toets Space   # volgende pagina
+done
+toets Escape
+[[ -n $tak ]] || fout "tak niet gevonden in het overzicht (Ctrl+O)"
+naam="${tak}_lvl${dlvl}_t${beurt}"
+echo "naam: $naam"
+
+# 3. Opslaan: S, wachten op de vraag, y, wachten tot NetHack weg is.
+toets S
+wacht_op 5 'save\?' || fout "geen opslaanvraag na S"
+toets y
+for ((i = 0; i < 75; i++)); do
+    [[ $(tmux display -p -t "$pane" '#{pane_current_command}') != nethack ]] && break
+    sleep 0.2
+done
+[[ $(tmux display -p -t "$pane" '#{pane_current_command}') != nethack ]] ||
+    fout "NetHack is na 15 seconden nog niet afgesloten"
+
+# 4. Kopie maken.
+"$bin/bewaar-save" "$naam"
+
+# 5. Opnieuw starten en de laadmeldingen afhandelen.
+tmux send-keys -t "$pane" "$bin/speel" Enter
+for ((i = 0; i < 100; i++)); do
+    s=$(scherm)
+    if grep -q 'keep the save file' <<<"$s"; then
+        toets n
+        toets Escape
+        "$bin/nethack-uitsnede" "$pane" >/dev/null 2>&1 || true
+        echo "klaar: verder op Dlvl $dlvl"
+        exit 0
+    fi
+    if grep -q -- '--More--' <<<"$s"; then
+        toets Space
+    else
+        sleep 0.2
+    fi
+done
+fout "geen 'keep the save file'-vraag na 20 seconden; kijk zelf in de pane"

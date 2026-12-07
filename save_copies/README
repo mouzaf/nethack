@@ -1,3 +1,9 @@
+Tussentijds opslaan en meteen verder spelen, vanuit de nethack-map:
+bin/tussenstand
+Slaat op met S, maakt de kopie save_copies/<tak>_lvl<Dlvl>_t<beurt>.gz
+(bijv. gm_lvl5_t5796; gm = Gnomish Mines, dd = Dungeons of Doom) en start
+NetHack weer in dezelfde tmux-pane. Een bestaande kopie wordt overschreven.
+
 Om een save te bewaren (na opslaan met S in het spel), vanuit de nethack-map:
 bin/bewaar-save <naam>
 Dat kopieert /var/games/nethack/save/<uid><spelernaam>.gz naar save_copies/<naam>.gz.
